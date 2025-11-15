@@ -1,0 +1,60 @@
+// ============================= // HIGHRISE BOT BASE EM JAVASCRIPT // ============================= // Este código é um template completo para usar na Koyeb. // Basta preencher seu TOKEN e USERS. // -----------------------------
+
+import WebSocket from 'ws'; import express from 'express';
+
+// ============================= // CONFIGURAÇÃO DO SERVIDOR EXPRESS (mantém app vivo) // ============================= const app = express(); app.get('/', (req, res) => res.send('Highrise Bot Online!')); app.listen(3000, () => console.log('Servidor rodando na porta 3000'));
+
+// ============================= // KEYS DO HIGHRISE // ============================= const HIGHRISE_TOKEN = process.env.HR_TOKEN || "COLOQUE_SEU_TOKEN_AQUI";
+
+// ============================= // FUNÇÃO PARA CONECTAR AO SERVIDOR WEBSOCKET DO HIGHRISE // ============================= function connectBot() { const socket = new WebSocket(wss://bots.highrise.game?token=${HIGHRISE_TOKEN});
+
+socket.on('open', () => { console.log('Bot conectado ao Highrise!'); });
+
+// ============================= // RECEBENDO EVENTOS // ============================= socket.on('message', (data) => { const msg = JSON.parse(data);
+
+// ------ Usuário entrou ------
+if (msg.type === 'UserJoinEvent') {
+  sendRoomMessage(socket, `👋 Bem-vindo(a) **${msg.user.username}**!`);
+}
+
+// ------ Usuário mandou mensagem ------
+if (msg.type === 'ChatEvent') {
+  const user = msg.user.username;
+  const text = msg.message.trim().toLowerCase();
+
+  if (text === 'oi bot') {
+    sendRoomMessage(socket, `Olá ${user}! 😊`);
+  }
+
+  if (text === 'dance') {
+    useEmote(socket, msg.user.id, 'dance');
+  }
+
+  if (text === 'twerk') {
+    useEmote(socket, msg.user.id, 'twerk');
+  }
+
+  if (text === 'help') {
+    sendRoomMessage(socket,
+      `📜 **Comandos disponíveis:**\n` +
+      `• oi bot\n` +
+      `• dance\n` +
+      `• twerk\n` +
+      `• help`
+    );
+  }
+}
+
+});
+
+// ============================= // Reconectar automaticamente caso caia // ============================= socket.on('close', () => { console.log('Conexão perdida. Reconectando em 5s...'); setTimeout(connectBot, 5000); });
+
+socket.on('error', (err) => { console.log('Erro no WebSocket:', err); }); }
+
+// ============================= // FUNÇÕES DE AÇÃO DO BOT // =============================
+
+// Enviar mensagem no chat function sendRoomMessage(socket, text) { socket.send(JSON.stringify({ type: 'ChatRequest', message: text })); }
+
+// Usar um emote em um player function useEmote(socket, userId, emote) { socket.send(JSON.stringify({ type: 'EmoteRequest', user_id: userId, emote: emote })); }
+
+// ============================= // INICIAR O BOT // ============================= connectBot();
